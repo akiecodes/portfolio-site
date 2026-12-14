@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aakanksha Singh · Portfolio</title>
+    <meta name="description" content="Aakanksha Singh, Java developer and Software Developer at IBM." />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="A wooden desk with objects from my resume"></canvas>
+
+    <div class="ui">
+      <header class="intro">
+        <h1 class="name"></h1>
+        <p class="headline"></p>
+      </header>
+      <p class="hint hint-scroll">Scroll slowly <span aria-hidden="true">↓</span></p>
+      <p class="hint hint-click">Click something on the desk</p>
+    </div>
+
+    <div class="tooltip" role="status"></div>
+
+    <aside class="panel" aria-hidden="true">
+      <button class="panel-close" aria-label="Close">×</button>
+      <div class="panel-body"></div>
+    </aside>
+
+    <!-- Tall spacer: the page scroll drives the camera. -->
+    <div class="scroll-space" aria-hidden="true"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
