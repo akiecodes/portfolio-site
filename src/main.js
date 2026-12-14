@@ -8,10 +8,6 @@ import { createScrollCamera } from './camera/scrollCamera.js';
 import { createPicker } from './interaction/picker.js';
 import { createPanel } from './ui/panel.js';
 import { profile } from './content/resume.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const canvas = document.querySelector('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -19,7 +15,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -36,13 +32,6 @@ scene.add(lamp.group);
 
 const props = createProps();
 scene.add(props.group);
-
-// Bloom so the bulb glows in the dark room; only very bright pixels bloom.
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.45, 0.5, 1.2);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
 
 const rig = createScrollCamera(camera);
 const panel = createPanel();
@@ -77,26 +66,19 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  composer.setSize(window.innerWidth, window.innerHeight);
   readScroll();
 }
 window.addEventListener('resize', onResize);
 
 // --- loop ---------------------------------------------------------------------
 const clock = new THREE.Clock();
-let lampOn = 0; // lamp switches on with a quick flicker right after load
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
-  if (t < 0.5) lampOn = 0;
-  else if (t < 0.62) lampOn = 0.6;
-  else if (t < 0.7) lampOn = 0.15;
-  else lampOn = Math.min(1, lampOn + dt * 4);
   // Damped follow of the scroll position: slow, cinematic camera motion.
   progress += (target - progress) * (1 - Math.exp(-dt * (reduceMotion ? 12 : 3.2)));
 
   rig.update(progress);
-  lamp.setGlow(reduceMotion ? 1 : lampOn);
+  lamp.setGlow(THREE.MathUtils.smoothstep(progress, 0.2, 0.9));
 
   const atTop = progress > 0.93;
   picker.setEnabled(atTop);
@@ -107,7 +89,7 @@ renderer.setAnimationLoop(() => {
   hintScroll.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.08));
   hintClick.classList.toggle('show', atTop && !panel.isOpen);
 
-  composer.render();
+  renderer.render(scene, camera);
 });
 
 // Exposed for quick checks in the browser console.

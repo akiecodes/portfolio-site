@@ -87,7 +87,7 @@ export function createLamp() {
   head.add(bulb);
 
   // Warm spot light from the bulb towards the desk, plus a faint glow point light.
-  const spot = new THREE.SpotLight('#ffcf8f', 4, 4, THREE.MathUtils.degToRad(52), 0.6, 1.6);
+  const spot = new THREE.SpotLight('#ffd8a2', 1, 2.2, THREE.MathUtils.degToRad(46), 0.55, 1.6);
   spot.position.set(0, 0, 0.06);
   spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024);
@@ -101,11 +101,6 @@ export function createLamp() {
   head.add(spotTarget);
   spot.target = spotTarget;
 
-  // Light that escapes the shade and spills warmly into the room.
-  const spill = new THREE.PointLight('#ffbf73', 0.35, 3.5, 1.6);
-  spill.position.set(0, 0, 0.09);
-  head.add(spill);
-
   group.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = o !== bulb;
@@ -117,12 +112,9 @@ export function createLamp() {
     group,
     spot,
     bulbMat,
-    // 0 = off, 1 = fully on.
     setGlow(t) {
-      spot.intensity = 1.5 * t;
-      spill.intensity = 0.18 * t;
-      bulbMat.emissiveIntensity = 0.05 + 6 * t;
-      inner.emissiveIntensity = 0.02 + 0.5 * t;
+      spot.intensity = THREE.MathUtils.lerp(0.35, 1.6, t);
+      bulbMat.emissiveIntensity = THREE.MathUtils.lerp(1.5, 4, t);
     },
     // Rotate about y so the arm (+x local) points towards (x, z).
     lookAtXZ(x, z) {
