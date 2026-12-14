@@ -640,10 +640,10 @@ export function createProps() {
     return obj;
   };
 
-  add(place(degree(), -0.1, -0.19, 0.1), 'education');
-  add(place(scroll(), -0.34, -0.02, 0.6), 'education');
-  add(place(ibmFolder(), 0.24, -0.12, -0.2), 'experience');
-  add(place(idBadge(), 0.08, 0.07, 0.45), 'experience');
+  add(place(degree(), -0.31, -0.08, 0.14), 'education');
+  add(place(scroll(), -0.17, 0.08, 0.5), 'education');
+  add(place(ibmFolder(), 0.33, -0.1, -0.22), 'experience');
+  add(place(idBadge(), 0.13, 0.03, 0.45), 'experience');
   add(place(trophy(), 0.56, -0.26, -0.35), 'sarvam');
   add(place(envelope(), -0.43, 0.22, -0.22), 'google');
   add(place(looseStamps(), -0.27, 0.29, 0.2), 'google');
@@ -653,10 +653,10 @@ export function createProps() {
   add(place(pen(), -0.05, 0.2, -0.55, 0.0167), 'about');
   add(place(businessCards(), 0.26, 0.27, -0.28), 'contact');
 
-  add(place(pencil(), 0.04, -0.34, 0.12));
-  add(place(paperClip(), 0.4, -0.01, 0.8));
-  add(place(paperClip(), 0.43, 0.02, -0.3));
-  add(place(ruler(), 0.24, 0.12, 0.08));
+  add(place(pencil(), -0.05, -0.08, 1.35));
+  add(place(paperClip(), 0.62, -0.06, 0.8));
+  add(place(paperClip(), 0.65, -0.03, -0.3));
+  add(place(ruler(), 0.27, 0.16, 0.08));
 
   all.traverse((o) => {
     if (o.isMesh) {

@@ -29,19 +29,6 @@ html, body { margin: 0; background: var(--stage); }
   background: radial-gradient(120% 90% at 50% 45%, #f2eee8 0%, var(--stage) 55%, #e2dcd3 100%);
   will-change: opacity;
 }
-/* Positioned from main.js: its foot rests on the back edge of the tabletop. */
-.name {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  margin: 0;
-  white-space: nowrap;
-  font: 600 100px / 0.8 var(--text);
-  letter-spacing: -0.04em;
-  color: var(--ink);
-  user-select: none;
-}
-
 #scene {
   position: fixed;
   inset: 0;
