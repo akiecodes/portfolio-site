@@ -16,7 +16,7 @@ export const ROOM = {
 function plasterTexture() {
   return canvasTexture(1024, 1024, (g, w, h) => {
     const rnd = seededRandom(14);
-    g.fillStyle = '#efebe4';
+    g.fillStyle = '#faf4e4'; // ivory
     g.fillRect(0, 0, w, h);
     for (let i = 0; i < 260; i++) {
       const r = 20 + rnd() * 120;
@@ -185,6 +185,8 @@ function wallPiece(plaster, x0, x1, y0, y1, z0, z1) {
   const w = x1 - x0, h = y1 - y0, d = z1 - z0;
   const mat = new THREE.MeshStandardMaterial({
     map: tiled(plaster, Math.max(w, d) / 1.6, h / 1.6),
+    // Lifted above 1 so the ivory still reads light where only indirect light reaches.
+    color: new THREE.Color(1.22, 1.2, 1.14),
     roughness: 0.95,
   });
   return box(w, h, d, mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
@@ -193,7 +195,7 @@ function wallPiece(plaster, x0, x1, y0, y1, z0, z1) {
 // --- room --------------------------------------------------------------------
 export function createEnvironment(scene, renderer) {
   const { backZ, leftX, height, far, wall, window: win } = ROOM;
-  scene.background = new THREE.Color('#efebe4');
+  scene.background = new THREE.Color('#faf4e4');
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -216,7 +218,7 @@ export function createEnvironment(scene, renderer) {
   // Ceiling.
   const ceiling = new THREE.Mesh(
     new THREE.PlaneGeometry(far - leftX, far - backZ),
-    new THREE.MeshStandardMaterial({ color: '#f3f0ea', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(1.15, 1.13, 1.06), roughness: 1 }),
   );
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set((leftX + far) / 2, height, (backZ + far) / 2);
@@ -235,7 +237,7 @@ export function createEnvironment(scene, renderer) {
   room.add(wallPiece(plaster, lx0, lx1, win.sill, win.top, win.zMax, far));
 
   // Skirting boards.
-  const skirt = new THREE.MeshStandardMaterial({ color: '#f6f3ee', roughness: 0.45 });
+  const skirt = new THREE.MeshStandardMaterial({ color: '#fbf6e9', roughness: 0.45 });
   room.add(box(far - leftX, 0.09, 0.016, skirt, (leftX + far) / 2, 0.045, backZ + 0.008));
   room.add(box(0.016, 0.09, far - backZ, skirt, leftX + 0.008, 0.045, (backZ + far) / 2));
 
