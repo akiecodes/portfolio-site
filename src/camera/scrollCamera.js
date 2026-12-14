@@ -32,8 +32,9 @@ export function createScrollCamera(camera) {
       const polar = lerp(degToRad(83), 0.0015, t);
       // Radius eases faster at the end so the top-down view lands on the tabletop.
       const radius = lerp(start, end, Math.pow(t, 0.8));
-      // A gentle swing to one side on the way up, back to the front at the top.
-      const azimuth = Math.sin(Math.PI * t) * 0.45;
+      // Start a little to the right so the window wall is in view, swing further
+      // on the way up, and end square to the front at the top.
+      const azimuth = 0.32 * (1 - t) + Math.sin(Math.PI * t) * 0.3;
       sph.set(radius, polar, azimuth);
       camera.position.setFromSpherical(sph).add(target);
       camera.lookAt(target);

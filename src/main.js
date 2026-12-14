@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
-import { createEnvironment } from './scene/environment.js';
+import { createEnvironment, ROOM } from './scene/environment.js';
+import { createPlants } from './scene/plants.js';
 import { createTable, TABLE } from './scene/table.js';
 import { createLamp } from './scene/lamp.js';
 import { createProps } from './scene/props.js';
@@ -24,6 +25,7 @@ const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerH
 
 createEnvironment(scene, renderer);
 scene.add(createTable());
+scene.add(createPlants(ROOM));
 
 const lamp = createLamp();
 lamp.group.position.set(-0.55, TABLE.height, -0.25);

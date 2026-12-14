@@ -9,12 +9,12 @@ function woodMaterial(opts) {
   return new THREE.MeshPhysicalMaterial({
     map,
     bumpMap: bump,
-    bumpScale: 0.6,
-    roughness: 0.55,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.45,
-    sheen: 0.2,
-    sheenColor: new THREE.Color('#ffe2b8'),
+    bumpScale: 0.8,
+    roughness: 0.62,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.5,
+    sheen: 0.15,
+    sheenColor: new THREE.Color('#e8b47a'),
   });
 }
 
@@ -31,7 +31,7 @@ export function createTable() {
   const { width, depth, height, top } = TABLE;
   const group = new THREE.Group();
 
-  const topMat = woodMaterial({ seed: 11 });
+  const topMat = woodMaterial({ seed: 11, planks: 4, size: [2048, 1024] });
   const legMat = woodMaterial({ seed: 23, rotate: true, repeat: [0.25, 1] });
   const apronMat = woodMaterial({ seed: 31, repeat: [0.5, 0.2] });
 
@@ -83,7 +83,7 @@ export function createTable() {
   for (const [x, z] of [[lx, lz], [-lx, lz], [lx, -lz], [-lx, -lz]]) {
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.14), padMat);
     pad.rotation.x = -Math.PI / 2;
-    pad.position.set(x, 0.001, z);
+    pad.position.set(x, 0.0095, z); // just above the rug
     group.add(pad);
   }
   const under = new THREE.Mesh(
@@ -91,7 +91,7 @@ export function createTable() {
     new THREE.MeshBasicMaterial({ map: radialShadow(0.1, 0.12), transparent: true, depthWrite: false }),
   );
   under.rotation.x = -Math.PI / 2;
-  under.position.y = 0.0005;
+  under.position.y = 0.009;
   group.add(under);
 
   return group;
