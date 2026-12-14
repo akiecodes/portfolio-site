@@ -11,8 +11,8 @@ const LensShader = {
   uniforms: {
     tDiffuse: { value: null },
     time: { value: 0 },
-    vignette: { value: 0.28 },
-    grain: { value: 0.028 },
+    vignette: { value: 0.0 },
+    grain: { value: 0.02 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -29,7 +29,7 @@ const LensShader = {
       float v = smoothstep(0.85, 0.2, length(d * vec2(1.1, 1.0)));
       c.rgb *= mix(1.0 - vignette, 1.0, v);
       float n = hash(vUv * 1000.0 + fract(time) * 37.0) - 0.5;
-      c.rgb += n * grain;
+      c.rgb += n * grain * c.a; // canvas is transparent: grain only where something is drawn
       gl_FragColor = c;
     }
   `,

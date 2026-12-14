@@ -37,7 +37,7 @@ export function createPicker(camera, dom, interactive, { onHover, onSelect }) {
     downAt = { x: e.clientX, y: e.clientY };
   });
   window.addEventListener('pointerup', (e) => {
-    if (!downAt || e.target.closest?.('.panel, .ui')) return;
+    if (!downAt || e.target.closest?.('.panel, .topbar, .hero-ui')) return;
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
     downAt = null;
     if (moved > 8) return; // a drag/scroll gesture, not a tap

@@ -39,9 +39,9 @@ export function drawOak(g, w, h, seed = 7, planks = 1) {
 
     // Each board a slightly different brown.
     const tone = rnd();
-    const r = Math.round(146 + tone * 26);
-    const gg = Math.round(94 + tone * 18);
-    const bb = Math.round(52 + tone * 12);
+    const r = Math.round(150 + tone * 22);
+    const gg = Math.round(92 + tone * 16);
+    const bb = Math.round(48 + tone * 10);
     g.fillStyle = `rgb(${r},${gg},${bb})`;
     g.fillRect(0, y0, w, boardH);
 

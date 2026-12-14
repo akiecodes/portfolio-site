@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-import { createEnvironment, ROOM } from './scene/environment.js';
-import { createPlants } from './scene/plants.js';
+import { createEnvironment } from './scene/environment.js';
 import { createTable, TABLE } from './scene/table.js';
 import { createLamp } from './scene/lamp.js';
 import { createProps } from './scene/props.js';
@@ -12,23 +11,24 @@ import { profile } from './content/resume.js';
 import { createPost } from './scene/post.js';
 
 const canvas = document.querySelector('#scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// Transparent canvas: the page colour and the big name show through around the table.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // Neutral tone mapping keeps colours true and highlights soft, closer to a photo than ACES.
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 0.9;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-// PCF honours shadow.radius, which gives the sun a real penumbra.
-renderer.shadowMap.type = THREE.PCFShadowMap;
+// VSM blurs the shadow map itself, so wide studio penumbras stay smooth, not speckled.
+renderer.shadowMap.type = THREE.VSMShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.02, 60);
 
 createEnvironment(scene, renderer);
 scene.add(createTable());
-scene.add(createPlants(ROOM));
 
 const lamp = createLamp();
 lamp.group.position.set(-0.55, TABLE.height, -0.25);
@@ -49,19 +49,29 @@ const picker = createPicker(camera, canvas, props.interactive, {
   },
 });
 
-document.querySelector('.name').textContent = profile.name;
-document.querySelector('.headline').textContent = profile.headline;
+const nameEl = document.querySelector('.name');
+nameEl.textContent = profile.name;
+
+// Size the name so it spans most of the viewport, like a poster headline.
+function fitName() {
+  nameEl.style.fontSize = '100px';
+  const w = nameEl.scrollWidth;
+  nameEl.style.fontSize = `${(100 * window.innerWidth * 0.9) / w}px`;
+}
+document.fonts.ready.then(fitName);
+fitName();
 
 // --- scroll progress ---------------------------------------------------------
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const intro = document.querySelector('.intro');
-const hintScroll = document.querySelector('.hint-scroll');
+const backdrop = document.querySelector('.backdrop');
+const heroUi = document.querySelector('.hero-ui');
 const hintClick = document.querySelector('.hint-click');
 let target = 0;
 let progress = 0;
-// World point the name sits on: centred over the table, just above the lamp.
-const introAnchor = new THREE.Vector3(0, TABLE.height + 0.62, 0);
-const introScreen = new THREE.Vector3();
+// The name's baseline rests on the back edge of the tabletop, so the table sits
+// in front of the foot of the letters.
+const nameAnchor = new THREE.Vector3(0, TABLE.height, -TABLE.depth / 2);
+const nameScreen = new THREE.Vector3();
 
 function readScroll() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -76,9 +86,14 @@ function onResize() {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   post.setSize(window.innerWidth, window.innerHeight);
+  fitName();
   readScroll();
 }
 window.addEventListener('resize', onResize);
+
+document.querySelector('.explore').addEventListener('click', () => {
+  window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+});
 
 // --- loop ---------------------------------------------------------------------
 const clock = new THREE.Clock();
@@ -95,12 +110,13 @@ renderer.setAnimationLoop(() => {
   if (!atTop && panel.isOpen) panel.hide();
   picker.update(dt);
 
-  intro.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.02, 0.18));
-  introScreen.copy(introAnchor).project(camera);
-  const ix = (introScreen.x * 0.5 + 0.5) * window.innerWidth;
-  const iy = (-introScreen.y * 0.5 + 0.5) * window.innerHeight;
-  intro.style.transform = `translate(${ix}px, ${iy}px) translate(-50%, -100%)`;
-  hintScroll.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.08));
+  const fade = 1 - THREE.MathUtils.smoothstep(progress, 0.02, 0.2);
+  backdrop.style.opacity = String(fade);
+  heroUi.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.1));
+  heroUi.style.pointerEvents = progress < 0.05 ? '' : 'none';
+  nameScreen.copy(nameAnchor).project(camera);
+  const ny = (-nameScreen.y * 0.5 + 0.5) * window.innerHeight;
+  nameEl.style.transform = `translate(-50%, ${ny}px) translate(0, -100%)`;
   hintClick.classList.toggle('show', atTop && !panel.isOpen);
 
   post.render(clock.elapsedTime);
