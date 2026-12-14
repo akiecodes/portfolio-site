@@ -59,6 +59,9 @@ const hintScroll = document.querySelector('.hint-scroll');
 const hintClick = document.querySelector('.hint-click');
 let target = 0;
 let progress = 0;
+// World point the name sits on: centred over the table, just above the lamp.
+const introAnchor = new THREE.Vector3(0, TABLE.height + 0.62, 0);
+const introScreen = new THREE.Vector3();
 
 function readScroll() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -93,6 +96,10 @@ renderer.setAnimationLoop(() => {
   picker.update(dt);
 
   intro.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.02, 0.18));
+  introScreen.copy(introAnchor).project(camera);
+  const ix = (introScreen.x * 0.5 + 0.5) * window.innerWidth;
+  const iy = (-introScreen.y * 0.5 + 0.5) * window.innerHeight;
+  intro.style.transform = `translate(${ix}px, ${iy}px) translate(-50%, -100%)`;
   hintScroll.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.08));
   hintClick.classList.toggle('show', atTop && !panel.isOpen);
 

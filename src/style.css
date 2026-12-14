@@ -35,13 +35,15 @@ html, body { margin: 0; background: var(--paper); }
   pointer-events: none;
 }
 
+/* Positioned from main.js: anchored to a point just above the table. */
 .intro {
   position: absolute;
-  top: 9vh;
+  top: 0;
   left: 0;
-  right: 0;
+  width: max-content;
+  max-width: 92vw;
   text-align: center;
-  will-change: opacity;
+  will-change: opacity, transform;
 }
 .intro h1 {
   margin: 0;
