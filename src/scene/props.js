@@ -112,12 +112,12 @@ function scroll() {
     end.position.set((s * len) / 2 + s * 0.0002, r, 0);
     g.add(end);
   }
-  const ribbon = new THREE.Mesh(new THREE.TorusGeometry(r + 0.0012, 0.0024, 12, 48), plain('#a3172a', 0.5));
+  const ribbon = new THREE.Mesh(new THREE.TorusGeometry(r + 0.0012, 0.0024, 12, 48), plain('#7d2a2c', 0.6));
   ribbon.rotation.y = Math.PI / 2;
   ribbon.position.set(0.02, r, 0);
   g.add(ribbon);
   for (const a of [0.5, -0.4]) {
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0008, 0.05), plain('#a3172a', 0.5));
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0008, 0.05), plain('#7d2a2c', 0.6));
     tail.position.set(0.02 + a * 0.02, 0.0005, 0.03);
     tail.rotation.y = a;
     g.add(tail);
@@ -162,7 +162,7 @@ function ibmFolder() {
     c.strokeStyle = '#8c6c3a';
     c.lineWidth = 3;
     c.strokeRect(120, 150, W - 240, 250);
-    centerText(c, 'IBM', 220, '800 76px "Helvetica Neue", Arial, sans-serif', '#1f3fae', W);
+    centerText(c, 'IBM', 220, '800 76px "Helvetica Neue", Arial, sans-serif', '#2c4a7a', W);
     centerText(c, 'Software Developer', 300, '600 40px "Helvetica Neue", Arial, sans-serif', '#222', W);
     centerText(c, 'Jan 2026 – Present', 355, '30px "Helvetica Neue", Arial, sans-serif', '#555', W);
     c.font = '26px "Courier New", monospace';
@@ -186,7 +186,7 @@ function idBadge() {
   const face = canvasTexture(340, 540, (c, W, H) => {
     c.fillStyle = '#ffffff';
     c.fillRect(0, 0, W, H);
-    c.fillStyle = '#0f62fe';
+    c.fillStyle = '#34588f';
     c.fillRect(0, 0, W, 130);
     for (let i = 0; i < 8; i++) {
       c.fillStyle = 'rgba(255,255,255,0.9)';
@@ -202,7 +202,7 @@ function idBadge() {
     c.fillRect(120, 285, 100, 55);
     centerText(c, 'Aakanksha Singh', 390, '600 30px "Helvetica Neue", Arial, sans-serif', '#111', W);
     centerText(c, 'Software Developer', 430, '24px "Helvetica Neue", Arial, sans-serif', '#444', W);
-    c.fillStyle = '#0f62fe';
+    c.fillStyle = '#34588f';
     c.fillRect(0, H - 40, W, 40);
   });
   const card = topTexturedBox(0.054, 0.0018, 0.086, face, plain('#f2f2f2', 0.4), 0.0008);
@@ -219,7 +219,7 @@ function idBadge() {
     new THREE.Vector3(0.15, 0.002, -0.05),
     new THREE.Vector3(0.11, 0.002, 0.01),
   ]);
-  const lanyard = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.0035, 6), plain('#0f3fbf', 0.7));
+  const lanyard = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.0035, 6), plain('#2b3a55', 0.85));
   lanyard.scale.y = 0.4;
   g.add(lanyard);
   return g;
@@ -228,7 +228,7 @@ function idBadge() {
 // --- Awards: gold trophy for Sarvam Buildathon --------------------------------
 function trophy() {
   const g = new THREE.Group();
-  const gold = new THREE.MeshPhysicalMaterial({ color: '#d6a740', metalness: 1, roughness: 0.22, clearcoat: 0.4 });
+  const gold = new THREE.MeshPhysicalMaterial({ color: '#c9a04f', metalness: 1, roughness: 0.32, clearcoat: 0.2 });
   const base = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.03, 0.075, 3, 0.004), new THREE.MeshPhysicalMaterial({ color: '#141414', roughness: 0.3, clearcoat: 1 }));
   base.position.y = 0.015;
   g.add(base);
@@ -328,8 +328,8 @@ function envelope() {
   g.add(body);
 
   const stamps = [
-    ['#d94f3d', '#f7c548', 'SINGAPORE', 41, 0.077, -0.03, 0.06],
-    ['#2f6db5', '#9ad0ec', '2026', 42, 0.047, -0.031, -0.05],
+    ['#a85a45', '#e3c690', 'SINGAPORE', 41, 0.077, -0.03, 0.06],
+    ['#4d6b88', '#c4d3d8', '2026', 42, 0.047, -0.031, -0.05],
   ];
   for (const [bg, acc, label, seed, x, z, r] of stamps) {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.026, 0.031), paperMat(stampTexture(bg, acc, label, seed)));
@@ -344,9 +344,9 @@ function envelope() {
 function looseStamps() {
   const g = new THREE.Group();
   const list = [
-    ['#2c8c5a', '#f2e394', 'AI', 51, 0, 0, 0.4],
-    ['#7b3fa0', '#f39ac0', 'SG', 52, 0.034, 0.012, -0.25],
-    ['#e08a2b', '#fff1c1', 'BUILD', 53, 0.012, 0.042, 0.9],
+    ['#5b7a5c', '#e2d9a8', 'AI', 51, 0, 0, 0.4],
+    ['#7a5a72', '#e3c3c6', 'SG', 52, 0.034, 0.012, -0.25],
+    ['#b98445', '#f1e2bf', 'BUILD', 53, 0.012, 0.042, 0.9],
   ];
   for (const [bg, acc, label, seed, x, z, r] of list) {
     const s = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.0006, 0.031), [plain('#fff'), plain('#fff'), paperMat(stampTexture(bg, acc, label, seed)), plain('#fff'), plain('#fff'), plain('#fff')]);
@@ -361,7 +361,7 @@ function boardingPass() {
   const tex = canvasTexture(1000, 400, (c, W, H) => {
     c.fillStyle = '#fbfbf8';
     c.fillRect(0, 0, W, H);
-    c.fillStyle = '#1a73e8';
+    c.fillStyle = '#3d5a80';
     c.fillRect(0, 0, W, 70);
     centerText(c, 'BOARDING PASS', 36, '700 34px "Helvetica Neue", Arial, sans-serif', '#ffffff', W - 260);
     c.textAlign = 'left';
@@ -412,16 +412,23 @@ function javaMug() {
   g.add(coaster);
 
   const label = canvasTexture(1024, 256, (c, W, H) => {
-    c.fillStyle = '#b0372b';
+    const rr = seededRandom(66);
+    c.fillStyle = '#e6dfd3';
     c.fillRect(0, 0, W, H);
-    centerText(c, 'Java', 120, '700 110px Menlo, monospace', '#fff4e6', W);
-    centerText(c, 'write once, run anywhere', 205, '28px Menlo, monospace', '#ffd9c7', W);
+    for (let i = 0; i < 2500; i++) {
+      c.fillStyle = `rgba(70,55,40,${0.2 + rr() * 0.4})`;
+      c.fillRect(rr() * W, rr() * H, 1 + rr() * 1.5, 1 + rr() * 1.5);
+    }
+    // Darker dipped rim band.
+    c.fillStyle = '#7a5a45';
+    c.fillRect(0, 0, W, 22);
+    centerText(c, 'Java', 140, 'italic 600 64px Georgia, serif', 'rgba(70,45,30,0.85)', W * 0.5);
   });
-  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#b0372b', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const ceramic = new THREE.MeshPhysicalMaterial({ color: '#e6dfd3', roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 });
   const r = 0.036, h = 0.085;
   const body = new THREE.Mesh(
     new THREE.CylinderGeometry(r, r * 0.95, h, 64, 1, true),
-    new THREE.MeshPhysicalMaterial({ map: label, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide }),
+    new THREE.MeshPhysicalMaterial({ map: label, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, side: THREE.DoubleSide }),
   );
   body.position.y = 0.004 + h / 2;
   body.rotation.y = Math.PI * 0.5;
@@ -471,12 +478,15 @@ function notebook() {
   const w = 0.15, d = 0.21;
   const coverTex = canvasTexture(600, 840, (c, W, H) => {
     const rnd = seededRandom(81);
-    c.fillStyle = '#2f4a3e';
+    c.fillStyle = '#545a45';
     c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 12000; i++) {
-      c.fillStyle = `rgba(0,0,0,${rnd() * 0.07})`;
-      c.fillRect(rnd() * W, rnd() * H, 2, 2);
+    for (let i = 0; i < 26000; i++) {
+      c.fillStyle = rnd() > 0.5 ? `rgba(0,0,0,${rnd() * 0.09})` : `rgba(255,250,230,${rnd() * 0.05})`;
+      c.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2, 1 + rnd() * 2);
     }
+    // Worn corners.
+    c.fillStyle = 'rgba(200,190,160,0.12)';
+    for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) { c.beginPath(); c.arc(x, y, 60, 0, Math.PI * 2); c.fill(); }
     c.fillStyle = '#efe6cf';
     c.fillRect(150, 300, 300, 150);
     centerText(c, 'about me', 360, 'italic 44px Georgia, serif', '#2f2a20', W);
@@ -485,16 +495,16 @@ function notebook() {
   const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.012, d - 0.004), plain('#f6f1e4', 0.95));
   pages.position.set(0.002, 0.007, 0);
   g.add(pages);
-  const cover = topTexturedBox(w, 0.0022, d, coverTex, plain('#2a4237', 0.7), 0.001);
+  const cover = topTexturedBox(w, 0.0022, d, coverTex, plain('#4a4f3d', 0.8), 0.001);
   cover.position.y = 0.0145;
   g.add(cover);
-  const backCover = new THREE.Mesh(new RoundedBoxGeometry(w, 0.0022, d, 2, 0.001), plain('#2a4237', 0.7));
+  const backCover = new THREE.Mesh(new RoundedBoxGeometry(w, 0.0022, d, 2, 0.001), plain('#4a4f3d', 0.8));
   backCover.position.y = 0.0011;
   g.add(backCover);
   const band = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0172, d + 0.002), plain('#1b1b1b', 0.6));
   band.position.set(w / 2 - 0.022, 0.0085, 0);
   g.add(band);
-  const bookmark = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0006, 0.05), plain('#c0392b', 0.6));
+  const bookmark = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.0006, 0.05), plain('#8e3b33', 0.75));
   bookmark.position.set(-0.03, 0.0003, d / 2 + 0.022);
   bookmark.rotation.y = 0.2;
   g.add(bookmark);
@@ -560,7 +570,7 @@ function businessCards() {
 // --- Decorative stationery (not clickable) ------------------------------------
 function pencil() {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.15, 6), plain('#f2b705', 0.5));
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.15, 6), plain('#d3a442', 0.55));
   body.rotation.z = Math.PI / 2;
   g.add(body);
   const wood = new THREE.Mesh(new THREE.ConeGeometry(0.0045, 0.018, 6), plain('#e4c08a', 0.8));
@@ -575,7 +585,7 @@ function pencil() {
   ferrule.rotation.z = Math.PI / 2;
   ferrule.position.x = -0.08;
   g.add(ferrule);
-  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.01, 16), plain('#e88a96', 0.9));
+  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.01, 16), plain('#c99088', 0.9));
   eraser.rotation.z = Math.PI / 2;
   eraser.position.x = -0.09;
   g.add(eraser);

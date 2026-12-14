@@ -25,7 +25,7 @@ export function createPanel() {
         return `<section>${heading}${meta}${bullets}</section>`;
       })
       .join('');
-    return `<p class="eyebrow">${esc(s.object)}</p><h2>${esc(s.title)}</h2><p class="subtitle">${esc(s.subtitle)}</p>${items}`;
+    return `<h2>${esc(s.title)}</h2><p class="subtitle">${esc(s.subtitle)}</p>${items}`;
   }
 
   function hide() {

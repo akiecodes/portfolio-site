@@ -48,14 +48,14 @@ function leafTexture({ shape, base, light, dark, veins = true, seed = 1, bands =
     }
 
     if (veins) {
-      g.strokeStyle = 'rgba(220,235,180,0.55)';
+      g.strokeStyle = 'rgba(215,230,175,0.32)';
       g.lineWidth = 4;
       g.beginPath();
       g.moveTo(w / 2, h);
       g.lineTo(w / 2, 6);
       g.stroke();
       g.lineWidth = 1.6;
-      g.strokeStyle = 'rgba(215,230,170,0.35)';
+      g.strokeStyle = 'rgba(215,230,170,0.16)';
       for (let v = 0.08; v < 0.92; v += 0.07 + rnd() * 0.03) {
         const y = h - v * h;
         for (const s of [1, -1]) {
@@ -87,16 +87,21 @@ const snakeShape = (v) => Math.pow(Math.sin(Math.PI * Math.min(v * 0.92 + 0.04, 
 const pothosShape = (v) => Math.pow(Math.sin(Math.PI * v), 0.7) * (1.1 - v * 0.5);
 
 // --- geometry ---------------------------------------------------------------------
-// A leaf plane, base at origin, extending +y; face normal +z.
-// droop pushes the tip towards +z, fold raises the edges (towards -z), twist rotates along the length.
-function leafGeometry(len, width, { droop = 0.2, fold = 0.3, twist = 0 } = {}) {
-  const geo = new THREE.PlaneGeometry(width, len, 6, 14);
+// A leaf: a grid pinched to the leaf's outline (real geometry, no cut-out), base
+// at origin, extending +y, face normal +z. droop pushes the tip towards +z, fold
+// raises the edges (towards -z), twist rotates along the length.
+function leafGeometry(len, width, { shape, droop = 0.2, fold = 0.3, twist = 0 } = {}) {
+  const geo = new THREE.PlaneGeometry(width, len, 8, 18);
   geo.translate(0, len / 2, 0);
   const p = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const inset = 0.5 - 4 / 256; // matches the outline drawn in leafTexture
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const v = y / len;
+    const v = p.getY(i) / len;
+    const s = Math.max(shape(Math.min(Math.max(v, 0), 1)), 0.015);
+    const xn = p.getX(i) / (width / 2); // -1..1 across
+    const x = xn * s * (width / 2);
+    uv.setXY(i, 0.5 + xn * s * inset, v);
     let z = droop * len * v * v - fold * Math.abs(x);
     let nx = x;
     if (twist) {
@@ -104,23 +109,30 @@ function leafGeometry(len, width, { droop = 0.2, fold = 0.3, twist = 0 } = {}) {
       nx = x * Math.cos(a) - z * Math.sin(a);
       z = x * Math.sin(a) + z * Math.cos(a);
     }
-    p.setXYZ(i, nx, y, z);
+    p.setXYZ(i, nx, p.getY(i), z);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
-function leafMaterial(map, color = '#ffffff', gloss = 0.45) {
+function leafMaterial(map, color = '#ffffff', gloss = 0.5) {
   return new THREE.MeshPhysicalMaterial({
     map,
     color,
-    alphaTest: 0.5,
     side: THREE.DoubleSide,
     roughness: gloss,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.4,
-    sheen: 0.3,
-    sheenColor: new THREE.Color('#d9f0b0'),
+    clearcoat: 0.15,
+    clearcoatRoughness: 0.5,
+    sheen: 0.15,
+    sheenColor: new THREE.Color('#cfe3a8'),
+  });
+}
+
+// A spread of natural tints so no two leaves read as stamped copies.
+function leafTints(rnd, n, hue = 0.25) {
+  return Array.from({ length: n }, () => {
+    const c = new THREE.Color().setHSL(hue + (rnd() - 0.5) * 0.06, 0.15 + rnd() * 0.25, 0.72 + rnd() * 0.28);
+    return '#' + c.getHexString();
   });
 }
 
@@ -177,19 +189,19 @@ export function fiddleLeafFig(seed = 1) {
   g.add(stem(trunkPts, 0.016, '#7a6a55'));
   const trunk = new THREE.CatmullRomCurve3(trunkPts.map((q) => new THREE.Vector3(...q)));
 
-  const textures = [1, 2, 3].map((s) => leafTexture({ shape: figShape, base: '#2f5a26', light: '#4d7a32', dark: '#21401b', seed: s + seed * 7 }));
-  const mats = textures.map((t, i) => leafMaterial(t, ['#ffffff', '#e8f2dc', '#f2f6e8'][i], 0.35));
+  const textures = [1, 2, 3].map((s) => leafTexture({ shape: figShape, base: '#33552a', light: '#4f7236', dark: '#243f1e', seed: s + seed * 7 }));
+  const mats = leafTints(rnd, 9).map((tint, i) => leafMaterial(textures[i % 3], tint, 0.42));
 
-  const count = 34;
+  const count = 44;
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i++) {
     const t = 0.32 + (i / count) * 0.68;
     const at = trunk.getPoint(t);
     const len = 0.2 + Math.sin(Math.PI * (0.25 + t * 0.6)) * 0.12 + rnd() * 0.05;
-    const geo = leafGeometry(len, len * 0.7, { droop: 0.35 + rnd() * 0.25, fold: 0.25 + rnd() * 0.2, twist: (rnd() - 0.5) * 0.4 });
+    const geo = leafGeometry(len, len * 0.72, { shape: figShape, droop: 0.3 + rnd() * 0.35, fold: 0.2 + rnd() * 0.25, twist: (rnd() - 0.5) * 0.6 });
     const yaw = i * golden + rnd() * 0.3;
     const pitch = THREE.MathUtils.lerp(1.15, 0.45, t) + (rnd() - 0.5) * 0.3;
-    g.add(placeLeaf(geo, mats[i % mats.length], at, yaw, pitch, (rnd() - 0.5) * 0.4));
+    g.add(placeLeaf(geo, mats[Math.floor(rnd() * mats.length)], at, yaw, pitch, (rnd() - 0.5) * 0.5));
   }
   return g;
 }
@@ -201,15 +213,15 @@ export function snakePlant(seed = 2) {
   const p = pot({ r: 0.15, h: 0.3, color: '#3a3836', roughness: 0.6, flare: 1.0 });
   g.add(p);
   const soilY = p.userData.soilY;
-  const tex = leafTexture({ shape: snakeShape, base: '#2d5a35', light: '#3f6b3c', dark: '#1f3f26', veins: false, bands: true, seed: 40, edge: 'rgba(214,196,92,0.95)' });
-  const mat = leafMaterial(tex, '#ffffff', 0.5);
-  for (let i = 0; i < 15; i++) {
+  const tex = leafTexture({ shape: snakeShape, base: '#2f5235', light: '#3e5f3c', dark: '#213a26', veins: false, bands: true, seed: 40, edge: 'rgba(196,184,104,0.9)' });
+  const snakeMats = leafTints(rnd, 5, 0.3).map((t) => leafMaterial(tex, t, 0.55));
+  for (let i = 0; i < 17; i++) {
     const a = rnd() * Math.PI * 2;
     const rr = rnd() * 0.08;
     const at = new THREE.Vector3(Math.cos(a) * rr, soilY - 0.01, Math.sin(a) * rr);
     const len = 0.45 + rnd() * 0.45;
-    const geo = leafGeometry(len, 0.075 + rnd() * 0.03, { droop: 0.03 + rnd() * 0.05, fold: 0.35, twist: (rnd() - 0.5) * 1.6 });
-    g.add(placeLeaf(geo, mat, at, a + Math.PI / 2 + (rnd() - 0.5), 0.05 + rr * 2 + rnd() * 0.12));
+    const geo = leafGeometry(len, 0.075 + rnd() * 0.03, { shape: snakeShape, droop: 0.03 + rnd() * 0.06, fold: 0.35, twist: (rnd() - 0.5) * 1.6 });
+    g.add(placeLeaf(geo, snakeMats[i % snakeMats.length], at, a + Math.PI / 2 + (rnd() - 0.5), 0.05 + rr * 2 + rnd() * 0.12));
   }
   return g;
 }
@@ -221,8 +233,8 @@ export function pothos(seed = 3) {
   const p = pot({ r: 0.06, h: 0.085, color: '#b9653f', roughness: 0.95, flare: 1.08 });
   g.add(p);
   const soilY = p.userData.soilY;
-  const tex = leafTexture({ shape: pothosShape, base: '#4f7d2c', light: '#86a845', dark: '#335c1f', seed: 70 });
-  const mat = leafMaterial(tex, '#ffffff', 0.4);
+  const tex = leafTexture({ shape: pothosShape, base: '#4d6f30', light: '#7a9446', dark: '#344f22', seed: 70 });
+  const potMats = leafTints(rnd, 4, 0.24).map((t) => leafMaterial(tex, t, 0.45));
   for (let vine = 0; vine < 5; vine++) {
     const a = (vine / 5) * Math.PI * 2 + rnd();
     const dirX = Math.cos(a), dirZ = Math.sin(a);
@@ -239,8 +251,8 @@ export function pothos(seed = 3) {
     for (let k = 1; k <= 4; k++) {
       const at = curve.getPoint(k / 4.5);
       const len = 0.05 + rnd() * 0.035;
-      const geo = leafGeometry(len, len * 0.85, { droop: 0.3, fold: 0.2 });
-      g.add(placeLeaf(geo, mat, at, a + (rnd() - 0.5) * 1.4, 0.9 + rnd() * 0.5));
+      const geo = leafGeometry(len, len * 0.85, { shape: pothosShape, droop: 0.3, fold: 0.2 });
+      g.add(placeLeaf(geo, potMats[k % potMats.length], at, a + (rnd() - 0.5) * 1.4, 0.9 + rnd() * 0.5));
     }
   }
   return g;

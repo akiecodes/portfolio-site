@@ -9,16 +9,19 @@ import { createScrollCamera } from './camera/scrollCamera.js';
 import { createPicker } from './interaction/picker.js';
 import { createPanel } from './ui/panel.js';
 import { profile } from './content/resume.js';
+import { createPost } from './scene/post.js';
 
 const canvas = document.querySelector('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+// Neutral tone mapping keeps colours true and highlights soft, closer to a photo than ACES.
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 0.9;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// PCF honours shadow.radius, which gives the sun a real penumbra.
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.02, 60);
@@ -35,6 +38,7 @@ scene.add(lamp.group);
 const props = createProps();
 scene.add(props.group);
 
+const post = createPost(renderer, scene, camera);
 const rig = createScrollCamera(camera);
 const panel = createPanel();
 const picker = createPicker(camera, canvas, props.interactive, {
@@ -68,6 +72,7 @@ function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  post.setSize(window.innerWidth, window.innerHeight);
   readScroll();
 }
 window.addEventListener('resize', onResize);
@@ -91,7 +96,7 @@ renderer.setAnimationLoop(() => {
   hintScroll.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.08));
   hintClick.classList.toggle('show', atTop && !panel.isOpen);
 
-  renderer.render(scene, camera);
+  post.render(clock.elapsedTime);
 });
 
 // Exposed for quick checks in the browser console.
