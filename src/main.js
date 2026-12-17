@@ -3,16 +3,14 @@ import './style.css';
 import { createEnvironment } from './scene/environment.js';
 import { createTable, TABLE } from './scene/table.js';
 import { createLamp } from './scene/lamp.js';
-import { createMonitor } from './scene/monitor.js';
 import { createProps } from './scene/props.js';
 import { createScrollCamera } from './camera/scrollCamera.js';
 import { createPicker } from './interaction/picker.js';
 import { createPanel } from './ui/panel.js';
-import { profile } from './content/resume.js';
 import { createPost } from './scene/post.js';
 
 const canvas = document.querySelector('#scene');
-// Transparent canvas: the studio backdrop shows through around the table.
+// Transparent canvas: the white page shows through around the table.
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -36,10 +34,6 @@ lamp.group.position.set(-0.6, TABLE.height, -0.2);
 lamp.lookAtXZ(-0.25, 0.12);
 scene.add(lamp.group);
 
-// The monitor carries the name: back centre of the desk, facing the viewer.
-const monitor = createMonitor({ name: profile.name, line: 'JAVA DEVELOPER  ·  SOFTWARE DEVELOPER AT IBM' });
-monitor.position.set(0, TABLE.height, -0.24);
-scene.add(monitor);
 
 const props = createProps();
 scene.add(props.group);
@@ -58,7 +52,6 @@ const picker = createPicker(camera, canvas, props.interactive, {
 
 // --- scroll progress ---------------------------------------------------------
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const backdrop = document.querySelector('.backdrop');
 const heroUi = document.querySelector('.hero-ui');
 const hintClick = document.querySelector('.hint-click');
 let target = 0;
@@ -100,8 +93,6 @@ renderer.setAnimationLoop(() => {
   if (!atTop && panel.isOpen) panel.hide();
   picker.update(dt);
 
-  const fade = 1 - THREE.MathUtils.smoothstep(progress, 0.02, 0.2);
-  backdrop.style.opacity = String(fade);
   heroUi.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.0, 0.1));
   heroUi.style.pointerEvents = progress < 0.05 ? '' : 'none';
   hintClick.classList.toggle('show', atTop && !panel.isOpen);

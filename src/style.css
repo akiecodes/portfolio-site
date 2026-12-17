@@ -1,7 +1,7 @@
 @import './fonts.css';
 
 :root {
-  --stage: #ebe6df; /* the seamless studio backdrop */
+  --stage: #ffffff; /* pure white page behind the transparent canvas */
   --paper: #f6f2eb;
   --ink: #171411;
   --muted: #6a5f52;
@@ -21,14 +21,6 @@ html, body { margin: 0; background: var(--stage); }
 ::selection { background: #e2cfb2; color: var(--ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Soft studio falloff behind everything: brighter in the middle, like a lit sweep. */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: radial-gradient(120% 90% at 50% 45%, #f2eee8 0%, var(--stage) 55%, #e2dcd3 100%);
-  will-change: opacity;
-}
 #scene {
   position: fixed;
   inset: 0;
